@@ -204,6 +204,15 @@ const SPA = {
 
       if (this.isSamePage(targetUrl.href)) return;
 
+      // 目标是文章列表页：先把 articles.json 取起来，让它和页面 HTML、
+      // 入场动画并行跑，骨架屏覆盖的时间才是真的在加载。
+      if (
+        window.PageManager &&
+        /\/article\/(?:index\.html)?$/.test(targetUrl.pathname)
+      ) {
+        PageManager.prefetchArticles();
+      }
+
       const res = await fetch(targetUrl.href);
       if (!res.ok) throw new Error('HTTP ' + res.status);
 
@@ -255,23 +264,26 @@ const SPA = {
         );
       }
 
-      // 让 PageManager 同步插入骨架屏
+      // 重置上一页状态（骨架屏本身已经随目标页面的 HTML 一起换进来了）
       if (window.PageManager && PageManager.prepareContent) {
         PageManager.prepareContent();
       }
-
-      // 新内容（带骨架屏）右滑淡入
-      await this.animateIn(currentMain);
-      this.cancelAnimations(currentMain);
 
       // 注入并执行脚本
       this.executeExternalScripts(doc, targetUrl.href);
       this.executeInlineScripts(currentMain, targetUrl.href);
 
-      // 加载数据
-      if (window.PageManager && PageManager.initContent) {
-        await PageManager.initContent();
-      }
+      // 取数和入场动画并行：动画还没跑完数据可能就到了，避免动画结束后再等
+      const contentTask =
+        window.PageManager && PageManager.initContent
+          ? PageManager.initContent()
+          : Promise.resolve();
+
+      // 新内容（带骨架屏）右滑淡入
+      await this.animateIn(currentMain);
+      this.cancelAnimations(currentMain);
+
+      await contentTask;
 
       document.dispatchEvent(
         new CustomEvent('spa:content-loaded', {
@@ -315,6 +327,9 @@ window.navigateTo = navigateTo;
 /* ---------------- PageManager ---------------- */
 const PageManager = {
   allArticles: [],
+  articlesPromise: null,
+  articleCount: null,
+  skeletonHtml: null,
   searchText: '',
   activeTags: [],
   listContainer: null,
@@ -327,17 +342,25 @@ const PageManager = {
   TAGS_CACHE_KEY: 'all_tags',
 
   async init() {
+    // 骨架屏由 article/index.html 直接输出，首屏不用等任何请求就能显示。
+    // 这里同步补状态、绑事件，然后立刻并行开始取数据，不再被侧栏 / 统计项拖住。
+    this.prepareContent();
+    this.bindPopState();
+
+    // 侧栏「文章」数在任何页面都要显示；列表页会复用同一个请求
+    this.prefetchArticles();
+
+    const contentTask = this.initContent();
+
     await Promise.all([
       this.loadTop(),
       this.loadSidebar(),
       this.loadFooter(),
     ]);
 
-    await this.loadArticleCount();
     this.bindHamburger();
-    this.bindPopState();
 
-    await this.initContent();
+    await contentTask;
   },
 
   /* 同步准备内容 */
@@ -355,30 +378,9 @@ const PageManager = {
 
     const baseName = getPageKey();
 
-    // 文章列表页：同步插入骨架屏，让它跟着主内容一起滑入
+    // 文章列表页：骨架屏是 HTML 自带的（article/index.html），这里不再动态插，
+    // 否则首屏要先跑完 JS 才有占位，数据一快就又变成「加载完才闪一下」。
     if (baseName === 'article') {
-      const listSection = document.querySelector('#list-section');
-      // 幂等：已经有骨架屏就不再插
-      if (listSection && !listSection.querySelector('.skeleton')) {
-        listSection.innerHTML = `
-          <div class="article-list">
-            ${[1, 2, 3]
-              .map(
-                () => `
-              <article class="post glass-ground blog-post">
-                <div class="skeleton skeleton-title"></div>
-                <div class="skeleton skeleton-meta"></div>
-                <div class="skeleton skeleton-line"></div>
-                <div class="skeleton skeleton-line short"></div>
-                <div class="skeleton skeleton-button"></div>
-              </article>
-            `
-              )
-              .join('')}
-          </div>
-        `;
-      }
-
       // 同步渲染缓存标签，避免搜索卡片高度跳动
       const tagsFilter = document.querySelector('#tags-filter');
       if (tagsFilter && !tagsFilter.children.length) {
@@ -446,6 +448,8 @@ const PageManager = {
       if (!res.ok) throw new Error('Sidebar 加载失败');
       const html = await res.text();
       container.innerHTML = html;
+      // 侧栏可能是后到的，HTML 一插进来就补文章数，不用等 GitHub 接口
+      this.updateArticleCount();
       await this.initGitHubData();
       this.bindEvents();
     } catch (error) {
@@ -455,16 +459,39 @@ const PageManager = {
     }
   },
 
-  async loadArticleCount() {
-    try {
-      const res = await fetch(ROOT_PATH + 'articles.json');
-      if (!res.ok) throw new Error('加载文章列表失败');
-      const articles = await res.json();
-      const el = document.getElementById('stat-articles');
-      if (el) el.textContent = articles.length;
-    } catch (error) {
-      console.error('获取文章数量失败:', error);
+  /* 文章数据：一次会话只请求一次，列表页 / 侧栏统计项共用同一个 Promise */
+  fetchArticles() {
+    if (!this.articlesPromise) {
+      this.articlesPromise = (async () => {
+        const res = await fetch(ROOT_PATH + 'articles.json');
+        if (!res.ok) throw new Error('[文章] 加载文章列表失败');
+        const articles = await res.json();
+        // 列表固定按发布日期从新到旧展示，与 articles.json 里的书写顺序无关
+        const sorted = this.sortByDateDesc(articles);
+
+        this.articleCount = sorted.length;
+        this.updateArticleCount();
+        return sorted;
+      })().catch((error) => {
+        // 失败时丢掉缓存，重试才会真的重新发请求
+        this.articlesPromise = null;
+        throw error;
+      });
     }
+
+    return this.articlesPromise;
+  },
+
+  /* 只预热数据，失败交给 loadArticleList 统一报错 */
+  prefetchArticles() {
+    this.fetchArticles().catch(() => {});
+  },
+
+  /* 侧栏「文章」数：数据或侧栏谁后到都能补上 */
+  updateArticleCount() {
+    if (this.articleCount == null) return;
+    const el = document.getElementById('stat-articles');
+    if (el) el.textContent = this.articleCount;
   },
 
   async loadFooter() {
@@ -591,6 +618,15 @@ const PageManager = {
 
     this.listContainer = listSection;
 
+    // 骨架屏是 HTML 自带的：第一次进来先记下它的结构，失败重试时用它还原版面
+    if (listSection.querySelector('.skeleton')) {
+      this.skeletonHtml = listSection.innerHTML;
+    } else if (this.skeletonHtml) {
+      listSection.innerHTML = this.skeletonHtml;
+    }
+
+    this.setListBusy(true);
+
     // 事件只绑定一次（SPA 每次替换 DOM，容器是新元素，dataset 会重置）
     if (container.dataset.bound !== '1') {
       container.dataset.bound = '1';
@@ -612,15 +648,11 @@ const PageManager = {
       });
     }
 
-    // 骨架屏已经在 prepareContent 里跟着 SPA 滑入
-    // 标签也已经由 prepareContent 同步渲染（若有缓存）
-
+    // #list-section 里已经是 HTML 自带的骨架屏。数据没到之前它就一直撑着，
+    // 到了就在同一帧换成真卡片：不加固定时长、不提前移除、也不再淡入一次。
     try {
-      const res = await fetch(ROOT_PATH + 'articles.json');
-      if (!res.ok) throw new Error('[文章] 加载文章列表失败');
-      const articles = await res.json();
-      // 列表固定按发布日期从新到旧展示，与 articles.json 里的书写顺序无关
-      this.allArticles = this.sortByDateDesc(articles);
+      const articles = await this.fetchArticles();
+      this.allArticles = articles;
 
       const tagSet = new Set();
       this.allArticles.forEach((article) => {
@@ -671,23 +703,40 @@ const PageManager = {
         }
       }
 
-      // 直接渲染，不再做 fade-out / 等 300ms / fade-in 那一套
       this.filterAndRender(true);
-
-      // 给刚渲染出来的真内容一个轻微的淡入，让替换不那么突兀
-      this.listContainer.classList.remove('fade-in');
-      // 强制重排，确保 fade-in 动画会重新触发
-      void this.listContainer.offsetWidth;
-      this.listContainer.classList.add('fade-in');
-      setTimeout(() => {
-        if (this.listContainer) {
-          this.listContainer.classList.remove('fade-in');
-        }
-      }, 250);
+      this.setListBusy(false);
     } catch (error) {
       console.error('[文章] 加载文章列表失败:', error);
-      listSection.innerHTML =
-        '<p style="color:var(--color-text-muted); padding:20px;">加载失败，请稍后重试。</p>';
+      this.renderListError();
+    }
+  },
+
+  /* aria-busy 跟着真实加载状态走，读屏用户也能知道这里还没加载完 */
+  setListBusy(busy) {
+    const listSection = document.getElementById('list-section');
+    if (listSection) {
+      listSection.setAttribute('aria-busy', busy ? 'true' : 'false');
+    }
+  },
+
+  /* 失败就把骨架屏换成明确的错误态 + 重试，而不是让占位条一直闪 */
+  renderListError() {
+    if (!this.listContainer) return;
+    this.setListBusy(false);
+
+    this.listContainer.innerHTML = `
+      <div class="list-error glass-ground">
+        <p>文章列表加载失败，请检查网络后重试。</p>
+        <button type="button" class="retry-btn">重新加载</button>
+      </div>
+    `;
+
+    const retryBtn = this.listContainer.querySelector('.retry-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        retryBtn.disabled = true;
+        this.loadArticleList();
+      });
     }
   },
 

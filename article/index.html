@@ -42,13 +42,39 @@
 
         <div class="line"></div>
 
-        <!-- 文章列表 -->
-        <div id="list-section" class="list-section"></div>
+        <!-- 文章列表：骨架屏直接写在 HTML 里，首屏即可见，数据到达后被真实卡片替换 -->
+        <div id="list-section" class="list-section" aria-busy="true">
+          <div class="article-list" aria-hidden="true">
+            <article class="post glass-ground blog-post skeleton-card">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-meta"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-button"></div>
+            </article>
+            <article class="post glass-ground blog-post skeleton-card">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-meta"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-button"></div>
+            </article>
+            <article class="post glass-ground blog-post skeleton-card">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-meta"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-button"></div>
+            </article>
+          </div>
+          <p class="skeleton-status">正在加载文章列表…</p>
+        </div>
 
-        <div class="line" id="pagination-line"></div>
+        <!-- 分页：等列表真正渲染出来后才由 renderPagination 显示 -->
+        <div class="line" id="pagination-line" style="display: none"></div>
 
         <!-- 分页 -->
-        <div class="pagination" id="pagination-container">
+        <div class="pagination" id="pagination-container" style="display: none">
           <button class="pagination-btn prev" id="prev-page" data-page="prev">
             <i class="fas fa-chevron-left"></i>
           </button>

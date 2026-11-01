@@ -111,6 +111,15 @@
 .main-content > :where(:nth-child(5)) { animation-delay: 340ms; }
 .main-content > :where(:nth-child(n + 6)) { animation-delay: 380ms; }
 
+/* 文章列表列不做入场错峰：
+   骨架屏必须在第一帧就可见，否则数据一到它才淡入，看起来就是「加载完闪一下」。
+   页面切换本身已有 SPA 的滑入动画，这里不缺动效。 */
+.main-content > #article-list-container {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 /* 个别元素的独立节拍 */
 
 /* 顶栏：从上方落下，比正文早一点到位 */
