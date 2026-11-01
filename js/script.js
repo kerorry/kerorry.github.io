@@ -619,7 +619,8 @@ const PageManager = {
       const res = await fetch(ROOT_PATH + 'articles.json');
       if (!res.ok) throw new Error('[文章] 加载文章列表失败');
       const articles = await res.json();
-      this.allArticles = articles;
+      // 列表固定按发布日期从新到旧展示，与 articles.json 里的书写顺序无关
+      this.allArticles = this.sortByDateDesc(articles);
 
       const tagSet = new Set();
       this.allArticles.forEach((article) => {
@@ -688,6 +689,26 @@ const PageManager = {
       listSection.innerHTML =
         '<p style="color:var(--color-text-muted); padding:20px;">加载失败，请稍后重试。</p>';
     }
+  },
+
+  /**
+   * 按发布日期从新到旧排序（列表展示顺序的唯一来源）
+   * 日期缺失或无法解析的条目排到最后；同一天按 id 从大到小。
+   */
+  sortByDateDesc(articles) {
+    const toTime = (value) => {
+      const time = Date.parse(value || '');
+      return Number.isNaN(time) ? -Infinity : time;
+    };
+
+    return [...articles].sort((a, b) => {
+      const diff = toTime(b.date) - toTime(a.date);
+      if (diff !== 0 && !Number.isNaN(diff)) return diff;
+
+      const idA = Number(a.id) || 0;
+      const idB = Number(b.id) || 0;
+      return idB - idA;
+    });
   },
 
   filterAndRender(resetPage = true) {

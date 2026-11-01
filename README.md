@@ -20,7 +20,8 @@ article/
 新增文章步骤：
 
 1. 复制上一条 `article/post-N/` 到 `article/post-（N+1）/`，改里面的页面与脚本；
-2. 在 `articles.json` 里追加一条记录，`file` 填 `article/post-（N+1）/`。
+2. 在 `articles.json` 里追加一条记录，`file` 填 `article/post-（N+1）/`；
+3. 排序不用手动维护：文章列表在前端读取 `articles.json` 后，按 `date` 从新到旧展示（同一天按 `id` 从大到小），所以追加到文件末尾也能正常排在最前面。
 
 文章页里公共资源一律用根路径（`/css/…`、`/js/…`），自身资源用相对路径（`style.css`、`script.js`）；
 页面间跳转也用根路径（`/`、`/article/`），否则在子目录页面里相对路径会解析错位置。
