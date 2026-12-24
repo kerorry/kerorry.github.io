@@ -5,26 +5,31 @@
 ## 目录约定
 
 文章列表页是 `article/index.html`，访问地址为 `/article/`；
+工具列表页是 `tools/index.html`，访问地址为 `/tools/`。
 
-每篇文章放在 `article/post-N/` 下（`N` 从 1 开始，按发布日期从早到晚递增），
-目录内固定包含 `index.html`（文章页）、`style.css`（文章样式）、`script.js`（文章脚本）：
+每篇文章放在 `article/post-N/` 下，每个工具放在 `tools/post-N/` 下（`N` 从 1 开始递增），
+目录内固定包含 `index.html`（内容页）、`style.css`（页面样式）、`script.js`（页面脚本）：
 
 ```
 article/
 ├── index.html            # 文章列表页（/article/）
+└── post-N/               # 新文章（数据写在 articles.json）
+
+tools/
+├── index.html            # 工具列表页（/tools/）
 ├── post-1/               # 全球阳光图（2026-08-01）
 ├── post-2/               # Geometry 合并工具（2026-08-20）
-└── post-3/               # 下一篇新文章
+└── post-N/               # 新工具（数据写在 tools.json）
 ```
 
-新增文章步骤：
+新增文章 / 工具步骤：
 
-1. 复制上一条 `article/post-N/` 到 `article/post-（N+1）/`，改里面的页面与脚本；
-2. 在 `articles.json` 里追加一条记录，`file` 填 `article/post-（N+1）/`；
-3. 排序不用手动维护：文章列表在前端读取 `articles.json` 后，按 `date` 从新到旧展示（同一天按 `id` 从大到小），所以追加到文件末尾也能正常排在最前面。
+1. 复制上一条 `article/post-N/`（或 `tools/post-N/`）到 `post-（N+1）/`，改里面的页面与脚本；
+2. 在 `articles.json`（或 `tools.json`）里追加一条记录，`file` 填 `article/post-（N+1）/`（或 `tools/post-（N+1）/`）；
+3. 排序不用手动维护：列表在前端读取对应的 JSON 后，按 `date` 从新到旧展示（同一天按 `id` 从大到小），所以追加到文件末尾也能正常排在最前面。
 
-文章页里公共资源一律用根路径（`/css/…`、`/js/…`），自身资源用相对路径（`style.css`、`script.js`）；
-页面间跳转也用根路径（`/`、`/article/`），否则在子目录页面里相对路径会解析错位置。
+内容页里公共资源一律用根路径（`/css/…`、`/js/…`），自身资源用相对路径（`style.css`、`script.js`）；
+页面间跳转也用根路径（`/`、`/article/`、`/tools/`），否则在子目录页面里相对路径会解析错位置。
 
 ## 免责声明
 

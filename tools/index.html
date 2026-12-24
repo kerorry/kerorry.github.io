@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/skeleton.css">
+    <link rel="stylesheet" href="/css/article.css">
+    <link rel="stylesheet" href="/css/info.css">
+    <link rel="stylesheet" href="/css/top.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/entrance.css">
+    <link rel="stylesheet" href="/css/wallpaper.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>工具 - Kerorry的个人博客</title>
+    <script src="/js/bg.js" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <!-- 壁纸画布：横线 + 原子（由 js/bg.js 绘制） -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <!-- 顶部栏 -->
+  <div id="top-container"></div>
+
+  <main class="container">
+    <!-- 侧边栏 -->
+    <div id="sidebar-container"></div>
+
+    <div class="main-content">
+      <!-- 工具栏 -->
+      <div id="article-list-container">
+
+        <!-- 搜索 -->
+        <div class="search-section glass-ground" style="padding: 16px 20px;">
+          <input type="text" id="search-input" class="search-input" placeholder="搜索工具标题、摘要、作者..." />
+          <div class="tags-filter" id="tags-filter"></div>
+        </div>
+
+        <div class="line"></div>
+
+        <!-- 工具列表：骨架屏直接写在 HTML 里，首屏即可见，数据到达后被真实卡片替换 -->
+        <div id="list-section" class="list-section" aria-busy="true">
+          <div class="article-list" aria-hidden="true">
+            <article class="post glass-ground blog-post skeleton-card">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-meta"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-button"></div>
+            </article>
+            <article class="post glass-ground blog-post skeleton-card">
+              <div class="skeleton skeleton-title"></div>
+              <div class="skeleton skeleton-meta"></div>
+              <div class="skeleton skeleton-line"></div>
+              <div class="skeleton skeleton-line short"></div>
+              <div class="skeleton skeleton-button"></div>
+            </article>
+          </div>
+          <p class="skeleton-status">正在加载工具列表…</p>
+        </div>
+
+        <!-- 分页 -->
+        <div class="line" id="pagination-line" style="display: none"></div>
+
+        <div class="pagination" id="pagination-container" style="display: none">
+          <button class="pagination-btn prev" id="prev-page" data-page="prev">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <div class="pagination-pages" id="pagination-pages"></div>
+          <button class="pagination-btn next" id="next-page" data-page="next">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+  <div id="footer-container"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <script src="/js/script.js"></script>
+</body>
+</html>

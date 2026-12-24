@@ -211,6 +211,11 @@ const SPA = {
         /\/article\/(?:index\.html)?$/.test(targetUrl.pathname)
       ) {
         PageManager.prefetchArticles();
+      } else if (
+        window.PageManager &&
+        /\/tools\/(?:index\.html)?$/.test(targetUrl.pathname)
+      ) {
+        PageManager.prefetchTools();
       }
 
       const res = await fetch(targetUrl.href);
@@ -328,6 +333,7 @@ window.navigateTo = navigateTo;
 const PageManager = {
   allArticles: [],
   articlesPromise: null,
+  toolsPromise: null,
   articleCount: null,
   skeletonHtml: null,
   searchText: '',
@@ -340,6 +346,11 @@ const PageManager = {
 
   // localStorage 缓存键
   TAGS_CACHE_KEY: 'all_tags',
+  TOOLS_TAGS_CACHE_KEY: 'all_tool_tags',
+
+  // 列表加载失败时的文案与重试入口（文章 / 工具共用一套列表逻辑）
+  listErrorText: '列表加载失败，请检查网络后重试。',
+  currentListLoader: null,
 
   async init() {
     // 骨架屏由 article/index.html 直接输出，首屏不用等任何请求就能显示。
@@ -378,14 +389,16 @@ const PageManager = {
 
     const baseName = getPageKey();
 
-    // 文章列表页：骨架屏是 HTML 自带的（article/index.html），这里不再动态插，
+    // 文章 / 工具列表页：骨架屏是 HTML 自带的，这里不再动态插，
     // 否则首屏要先跑完 JS 才有占位，数据一快就又变成「加载完才闪一下」。
-    if (baseName === 'article') {
+    if (baseName === 'article' || baseName === 'tools') {
       // 同步渲染缓存标签，避免搜索卡片高度跳动
       const tagsFilter = document.querySelector('#tags-filter');
+      const cacheKey =
+        baseName === 'tools' ? this.TOOLS_TAGS_CACHE_KEY : this.TAGS_CACHE_KEY;
       if (tagsFilter && !tagsFilter.children.length) {
         try {
-          const cached = localStorage.getItem(this.TAGS_CACHE_KEY);
+          const cached = localStorage.getItem(cacheKey);
           const tags = cached ? JSON.parse(cached) : null;
           if (Array.isArray(tags) && tags.length) {
             tagsFilter.innerHTML = tags
@@ -408,6 +421,8 @@ const PageManager = {
     const baseName = getPageKey();
     if (baseName === 'article') {
       await this.loadArticleList();
+    } else if (baseName === 'tools') {
+      await this.loadToolsList();
     } else if (document.getElementById('announcement-container')) {
       // 首页公告：SPA 切回首页时主内容是新 DOM，需要重新加载
       await this.loadAnnouncement();
@@ -482,9 +497,30 @@ const PageManager = {
     return this.articlesPromise;
   },
 
-  /* 只预热数据，失败交给 loadArticleList 统一报错 */
+  /* 工具数据：同样一次会话只请求一次 */
+  fetchTools() {
+    if (!this.toolsPromise) {
+      this.toolsPromise = (async () => {
+        const res = await fetch(ROOT_PATH + 'tools.json');
+        if (!res.ok) throw new Error('[工具] 加载工具列表失败');
+        const tools = await res.json();
+        return this.sortByDateDesc(tools);
+      })().catch((error) => {
+        this.toolsPromise = null;
+        throw error;
+      });
+    }
+
+    return this.toolsPromise;
+  },
+
+  /* 只预热数据，失败交给列表加载函数统一报错 */
   prefetchArticles() {
     this.fetchArticles().catch(() => {});
+  },
+
+  prefetchTools() {
+    this.fetchTools().catch(() => {});
   },
 
   /* 侧栏「文章」数：数据或侧栏谁后到都能补上 */
@@ -608,8 +644,26 @@ const PageManager = {
   },
 
   async loadArticleList() {
+    await this.loadList(() => this.fetchArticles(), {
+      tagsCacheKey: this.TAGS_CACHE_KEY,
+      errorText: '文章列表加载失败，请检查网络后重试。',
+    });
+  },
+
+  async loadToolsList() {
+    await this.loadList(() => this.fetchTools(), {
+      tagsCacheKey: this.TOOLS_TAGS_CACHE_KEY,
+      errorText: '工具列表加载失败，请检查网络后重试。',
+    });
+  },
+
+  async loadList(getData, options = {}) {
     const container = document.querySelector('#article-list-container');
     if (!container) return;
+
+    this.listErrorText =
+      options.errorText || '列表加载失败，请检查网络后重试。';
+    this.currentListLoader = () => this.loadList(getData, options);
 
     const searchInput = container.querySelector('#search-input');
     const tagsFilter = container.querySelector('#tags-filter');
@@ -651,7 +705,7 @@ const PageManager = {
     // #list-section 里已经是 HTML 自带的骨架屏。数据没到之前它就一直撑着，
     // 到了就在同一帧换成真卡片：不加固定时长、不提前移除、也不再淡入一次。
     try {
-      const articles = await this.fetchArticles();
+      const articles = await getData();
       this.allArticles = articles;
 
       const tagSet = new Set();
@@ -664,7 +718,10 @@ const PageManager = {
 
       // 把标签写入 localStorage，供下次 SPA 切页同步渲染
       try {
-        localStorage.setItem(this.TAGS_CACHE_KEY, JSON.stringify(allTags));
+        localStorage.setItem(
+          options.tagsCacheKey || this.TAGS_CACHE_KEY,
+          JSON.stringify(allTags)
+        );
       } catch (_) {}
 
       if (tagsFilter) {
@@ -706,7 +763,7 @@ const PageManager = {
       this.filterAndRender(true);
       this.setListBusy(false);
     } catch (error) {
-      console.error('[文章] 加载文章列表失败:', error);
+      console.error('[列表] 加载列表失败:', error);
       this.renderListError();
     }
   },
@@ -726,7 +783,7 @@ const PageManager = {
 
     this.listContainer.innerHTML = `
       <div class="list-error glass-ground">
-        <p>文章列表加载失败，请检查网络后重试。</p>
+        <p>${this.listErrorText}</p>
         <button type="button" class="retry-btn">重新加载</button>
       </div>
     `;
@@ -735,7 +792,9 @@ const PageManager = {
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
         retryBtn.disabled = true;
-        this.loadArticleList();
+        if (typeof this.currentListLoader === 'function') {
+          this.currentListLoader();
+        }
       });
     }
   },
@@ -812,9 +871,11 @@ const PageManager = {
     if (!this.listContainer) return;
 
     if (articles.length === 0) {
+      const emptyText =
+        this.allArticles.length === 0 ? '暂无文章' : '没有找到匹配的文章';
       this.listContainer.innerHTML = `
         <p style="color: var(--color-text-muted); padding: 20px; text-align: center;">
-          没有找到匹配的文章
+          ${emptyText}
         </p>
       `;
       return;
@@ -860,6 +921,13 @@ const PageManager = {
 
     const total = this.totalPages;
     const current = this.currentPage;
+
+    // 空列表 / 搜索无结果时不显示分页
+    if (this.filteredArticles.length === 0) {
+      container.style.display = 'none';
+      line.style.display = 'none';
+      return;
+    }
 
     container.style.display = 'flex';
     line.style.display = 'block';
@@ -955,8 +1023,10 @@ const PageManager = {
     const backLink = document.getElementById('back-article-link');
     if (!backLink) return;
 
-    const target = ROOT_PATH + 'article/';
+    const isToolsPage = /\/tools(?:\/|$)/.test(window.location.pathname);
+    const target = ROOT_PATH + (isToolsPage ? 'tools/' : 'article/');
     backLink.href = target;
+    backLink.textContent = isToolsPage ? '← 返回工具列表' : '← 返回文章列表';
 
     if (backLink.dataset.bound === '1') return;
     backLink.dataset.bound = '1';
