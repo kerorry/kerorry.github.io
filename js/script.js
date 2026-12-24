@@ -335,6 +335,7 @@ const PageManager = {
   articlesPromise: null,
   toolsPromise: null,
   articleCount: null,
+  toolCount: null,
   skeletonHtml: null,
   searchText: '',
   activeTags: [],
@@ -358,8 +359,9 @@ const PageManager = {
     this.prepareContent();
     this.bindPopState();
 
-    // 侧栏「文章」数在任何页面都要显示；列表页会复用同一个请求
+    // 侧栏「文章 / 工具」数在任何页面都要显示；列表页会复用同一个请求
     this.prefetchArticles();
+    this.prefetchTools();
 
     const contentTask = this.initContent();
 
@@ -463,8 +465,9 @@ const PageManager = {
       if (!res.ok) throw new Error('Sidebar 加载失败');
       const html = await res.text();
       container.innerHTML = html;
-      // 侧栏可能是后到的，HTML 一插进来就补文章数，不用等 GitHub 接口
+      // 侧栏可能是后到的，HTML 一插进来就补文章 / 工具数，不用等 GitHub 接口
       this.updateArticleCount();
+      this.updateToolCount();
       await this.initGitHubData();
       this.bindEvents();
     } catch (error) {
@@ -504,7 +507,11 @@ const PageManager = {
         const res = await fetch(ROOT_PATH + 'tools.json');
         if (!res.ok) throw new Error('[工具] 加载工具列表失败');
         const tools = await res.json();
-        return this.sortByDateDesc(tools);
+        const sorted = this.sortByDateDesc(tools);
+
+        this.toolCount = sorted.length;
+        this.updateToolCount();
+        return sorted;
       })().catch((error) => {
         this.toolsPromise = null;
         throw error;
@@ -528,6 +535,13 @@ const PageManager = {
     if (this.articleCount == null) return;
     const el = document.getElementById('stat-articles');
     if (el) el.textContent = this.articleCount;
+  },
+
+  /* 侧栏「工具」数：数据或侧栏谁后到都能补上 */
+  updateToolCount() {
+    if (this.toolCount == null) return;
+    const el = document.getElementById('stat-tools');
+    if (el) el.textContent = this.toolCount;
   },
 
   async loadFooter() {
