@@ -111,7 +111,8 @@ def copy_static():
         if not item.is_file():
             continue
         rel = item.relative_to(SRC).as_posix()
-        if rel in ("build.py", ".gitignore"):
+        # 项目说明与许可证只属于仓库根目录，不随站点产物发布
+        if rel in ("build.py", ".gitignore", "README.md", "LICENSE"):
             continue
         if rel.startswith(("css/", "js/", "__pycache__/")):
             continue
