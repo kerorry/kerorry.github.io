@@ -106,6 +106,17 @@ const SPA = {
       document.head.appendChild(newLink);
       this.pageStyles.push(newLink);
     });
+
+    // 内联产物：页面级 <style data-page-asset="css"> 在 SPA 切换时注入
+    doc.querySelectorAll('style[data-page-asset="css"]').forEach((old) => {
+      const key = old.getAttribute('data-page-asset-key');
+      if (key && document.querySelector(`style[data-page-asset-key="${key}"]`)) return;
+      const el = document.createElement('style');
+      if (key) el.setAttribute('data-page-asset-key', key);
+      el.textContent = old.textContent;
+      document.head.appendChild(el);
+      this.pageStyles.push(el);
+    });
   },
 
   executeExternalScripts(doc, baseUrl) {
@@ -122,6 +133,15 @@ const SPA = {
       const s = document.createElement('script');
       s.src = resolved;
       if (old.type) s.type = old.type;
+      s.async = false;
+      document.head.appendChild(s);
+      this.pageScripts.push(s);
+    });
+
+    // 内联产物：页面级 <script data-page-asset="js"> 在 SPA 切换时执行
+    doc.querySelectorAll('script[data-page-asset="js"]').forEach((old) => {
+      const s = document.createElement('script');
+      s.textContent = old.textContent;
       s.async = false;
       document.head.appendChild(s);
       this.pageScripts.push(s);

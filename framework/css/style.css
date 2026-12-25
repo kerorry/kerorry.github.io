@@ -97,9 +97,7 @@ html[data-theme='dark'] {
 
 @font-face {
   font-family: "MiSans VF";
-  src:
-    url("../fonts/MiSansVF.woff2") format("truetype-variations"),
-    url("../fonts/MiSansVF.woff2") format("truetype");
+  src: url("../fonts/MiSansVF.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

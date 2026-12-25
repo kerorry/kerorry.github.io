@@ -12,7 +12,10 @@ desktop.ini
 *.tmp
 _*.html
 
-# 依赖与构建产物（本站是纯静态页，目前用不到，先占位防止误提交）
+# 依赖与构建产物（dist/ 由 framework/build.py 或 GitHub Actions 生成，不入库）
 node_modules/
 dist/
 .cache/
+
+# VibeCoding文件
+.workbuddy/

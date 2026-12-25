@@ -1,0 +1,21 @@
+# 操作系统 / 编辑器产生的垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+
+# 日志 / 临时文件
+*.log
+*.tmp
+_*.html
+
+# 依赖与构建产物（dist/ 由 framework/build.py 或 GitHub Actions 生成，不入库）
+node_modules/
+dist/
+.cache/
+
+# VibeCoding文件
+.workbuddy/
