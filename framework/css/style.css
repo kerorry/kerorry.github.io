@@ -95,19 +95,11 @@ html[data-theme='dark'] {
   --mc-stone: #4a4a57;
 }
 
-@font-face {
-  font-family: "MiSans VF";
-  src: url("../fonts/MiSansVF.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: "MiSans VF", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 400;
 }
 

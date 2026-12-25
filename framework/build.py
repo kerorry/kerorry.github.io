@@ -3,11 +3,11 @@
 
 规则：
   - 仅内联本地 CSS / JS，CDN 外链保持原样
-  - CSS 中的相对 url() 资源（字体）改写为站点根绝对路径，避免内联后路径错位
+  - CSS 中的相对 url() 资源改写为站点根绝对路径，避免内联后路径错位
   - 页面级内联 CSS/JS 打 data-page-asset 标记，配合 SPA 切换注入
   - 带 defer 的本地脚本内联后改由 DOMContentLoaded 触发，保持执行时机
-  - 复制其余静态文件（partials / json / fonts / favicon / assets 等）到 docs/
-  - 每次运行先清空 docs/ 再全量写入，幂等可重复执行
+  - 复制其余静态文件（partials / json / favicon / assets 等）到 dist/
+  - 每次运行先清空 dist/ 再全量写入，幂等可重复执行
 
 用法：python framework/build.py
 """
