@@ -20,10 +20,10 @@ function getPageKey() {
   return last || 'index';
 }
 
-const ROOT_PATH = getRootPath();
+let ROOT_PATH = getRootPath();
 console.log('[信息] 网站根路径:', ROOT_PATH);
 
-(function setFavicon() {
+function setFavicon() {
   const link = document.querySelector('link[rel="icon"]');
   if (link) {
     link.href = ROOT_PATH + 'favicon.ico';
@@ -33,7 +33,8 @@ console.log('[信息] 网站根路径:', ROOT_PATH);
     newLink.href = ROOT_PATH + 'favicon.ico';
     document.head.appendChild(newLink);
   }
-})();
+}
+setFavicon();
 
 /* ---------------- SPA 路由 ---------------- */
 const SPA = {
@@ -288,6 +289,11 @@ const SPA = {
           targetUrl.pathname + targetUrl.search + targetUrl.hash
         );
       }
+
+      // SPA 换页后 URL 已变，重算根路径，避免相对资源被按旧目录解析
+      ROOT_PATH = getRootPath();
+      setFavicon();
+      console.log('[信息] 网站根路径:', ROOT_PATH);
 
       // 重置上一页状态（骨架屏本身已经随目标页面的 HTML 一起换进来了）
       if (window.PageManager && PageManager.prepareContent) {
