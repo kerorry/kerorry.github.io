@@ -151,11 +151,6 @@ body {
   transition: all 0.3s ease;
 }
 
-.glass-ground:hover {
-  box-shadow: 0 5px 22px var(--color-shadow-medium), 0 1px 4px rgba(0, 0, 0, 0.04);
-  transform: translateY(-1px);
-}
-
 .main-content {
   flex: 1;
 }
