@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 framework/ 源码构建为自包含静态站点，输出到仓库根目录的 dist/。
+"""把 src/ 源码构建为自包含静态站点，输出到仓库根目录的 dist/。
 
 规则：
   - 仅内联本地 CSS / JS，CDN 外链保持原样
@@ -9,7 +9,7 @@
   - 复制其余静态文件（partials / json / favicon / assets 等）到 dist/
   - 每次运行先清空 dist/ 再全量写入，幂等可重复执行
 
-用法：python framework/build.py
+用法：python src/build.py
 """
 
 import re

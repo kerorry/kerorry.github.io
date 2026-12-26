@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
 
       - name: Build static site
-        run: python framework/build.py
+        run: python src/build.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
