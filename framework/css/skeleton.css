@@ -3,7 +3,7 @@
   position: relative;
   overflow: hidden;
   background: var(--color-bg-skeleton);
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 .skeleton::after {
@@ -32,21 +32,21 @@
 }
 
 .skeleton-title {
-  height: 28px;
+  height: 25px;
   width: 70%;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .skeleton-meta {
-  height: 14px;
+  height: 13px;
   width: 40%;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .skeleton-line {
-  height: 16px;
+  height: 14px;
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .skeleton-line.short {
@@ -54,16 +54,16 @@
 }
 
 .skeleton-button {
-  height: 40px;
-  width: 120px;
-  margin-top: 10px;
-  border-radius: 10px;
+  height: 36px;
+  width: 108px;
+  margin-top: 9px;
+  border-radius: 9px;
 }
 
 .skeleton-paragraph {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .skeleton-paragraph .skeleton-line:last-child {
@@ -90,23 +90,23 @@
 
 /* 加载失败：骨架屏换成明确的错误态，不留下一直闪的占位条 */
 .list-error {
-  padding: 24px;
+  padding: 22px;
   color: var(--color-text-muted);
   text-align: center;
 }
 
 .list-error p {
-  margin-bottom: 14px;
+  margin-bottom: 13px;
 }
 
 .retry-btn {
-  padding: 8px 18px;
-  font-size: 14px;
+  padding: 7px 16px;
+  font-size: 13px;
   color: var(--color-text-primary);
   cursor: pointer;
   background: var(--color-bg-hover);
   border: 1px solid var(--color-border-light);
-  border-radius: 8px;
+  border-radius: 7px;
   transition: background 0.25s ease;
 }
 

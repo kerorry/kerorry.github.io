@@ -1,6 +1,6 @@
 /* 使用博客的 CSS 变量，保持玻璃态风格 */
 #sunlight-widget {
-    margin: 20px 0;                        /* 与博客段落间距一致 */
+    margin: 18px 0;                        /* 与博客段落间距一致 */
     padding: 0;
 }
 
@@ -9,11 +9,11 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 #sunlight-widget .sw-title {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     color: var(--color-text-primary);
     text-shadow: 0 1px 4px var(--color-text-shadow);
@@ -21,15 +21,15 @@
 
 #sunlight-widget .sw-info {
     display: flex;
-    gap: 16px;
+    gap: 14px;
     font-size: 0.9rem;
     color: var(--color-text-muted);
 }
 
 #sunlight-widget .sw-info span {
     background: var(--color-bg-hover);
-    padding: 4px 14px;
-    border-radius: 20px;
+    padding: 4px 13px;
+    border-radius: 18px;
     border: 1px solid var(--color-border-subtle);
 }
 
@@ -47,15 +47,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 11px;
+    margin-top: 11px;
     font-size: 0.8rem;
     color: var(--color-text-muted);
 }
 
 #sunlight-widget .sw-gradient {
-    width: 140px;
-    height: 10px;
+    width: 126px;
+    height: 9px;
     border-radius: 5px;
     background: linear-gradient(90deg, #0a0a2e, #4a90d9, #ffd700);
 }
@@ -65,14 +65,14 @@
     #sunlight-widget .sw-header {
         flex-direction: column;
         align-items: flex-start;
-        gap: 6px;
+        gap: 5px;
     }
     #sunlight-widget .sw-info {
         font-size: 0.75rem;
-        gap: 8px;
+        gap: 7px;
         flex-wrap: wrap;
     }
     #sunlight-widget .sw-gradient {
-        width: 100px;
+        width: 90px;
     }
 }

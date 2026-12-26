@@ -914,7 +914,7 @@ const PageManager = {
       const emptyText =
         this.allArticles.length === 0 ? '暂无文章' : '没有找到匹配的文章';
       this.listContainer.innerHTML = `
-        <p style="color: var(--color-text-muted); padding: 20px; text-align: center;">
+        <p style="color: var(--color-text-muted); padding: 18px; text-align: center;">
           ${emptyText}
         </p>
       `;

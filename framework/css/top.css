@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 20px;
+  padding: 18px;
 }
 
 .top {
@@ -14,8 +14,8 @@
   align-items: center;
   width: 100%;
   height: 100%;
-  gap: 10px;
-  margin: auto 0 20px;
+  gap: 9px;
+  margin: auto 0 18px;
 }
 
 .top-text {
@@ -24,7 +24,7 @@
 
 .top-div h2 {
   text-align: center;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   color: var(--color-text-primary);
   text-shadow: 0 1px 4px var(--color-text-shadow);
@@ -34,14 +34,14 @@
 .hamburger-btn {
   position: absolute;
   top: 50%;
-  right: 15px;
+  right: 14px;
   display: none;
-  padding: 6px 10px;
-  font-size: 24px;
+  padding: 5px 9px;
+  font-size: 22px;
   color: var(--color-text-primary);
   background: none;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   cursor: pointer;
   transform: translateY(-50%);
   transition: background 0.2s;
@@ -58,7 +58,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: 999px;
+  border-radius: 899px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -71,11 +71,11 @@
 .theme-switch-track {
   position: relative;
   display: block;
-  width: 58px;
-  height: 28px;
+  width: 52px;
+  height: 25px;
   background: var(--color-bg-hover-strong);
   border: 1px solid var(--color-border-light);
-  border-radius: 999px;
+  border-radius: 899px;
   transition: background 0.25s ease, border-color 0.25s ease;
 }
 
@@ -87,7 +87,7 @@
 .theme-switch-icon {
   position: absolute;
   top: 50%;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-muted);
   opacity: 0.55;
   transform: translateY(-50%);
@@ -95,11 +95,11 @@
 }
 
 .theme-switch-sun {
-  left: 7px;
+  left: 6px;
 }
 
 .theme-switch-moon {
-  right: 7px;
+  right: 6px;
 }
 
 /* 滑块 = 页面主文字色（浅色下是深靛蓝，暗色下是冷白），自动跟着主题反转 */
@@ -107,8 +107,8 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   background: var(--color-text-primary);
   border-radius: 50%;
   box-shadow: 0 1px 3px var(--color-shadow-light);
@@ -117,7 +117,7 @@
 
 /* 滑块移动：浅色时压住太阳，暗色时压住月亮 */
 html[data-theme='dark'] .theme-switch-knob {
-  transform: translateX(30px);
+  transform: translateX(27px);
 }
 
 /* 被滑块盖住的那个图标反相，露出底色 */
@@ -146,7 +146,7 @@ html[data-theme='dark'] .theme-switch-moon {
 
   /* 给绝对定位的汉堡按钮让位 */
   .theme-switch {
-    margin-right: 46px;
+    margin-right: 41px;
   }
 
   .sidebar {
@@ -156,14 +156,14 @@ html[data-theme='dark'] .theme-switch-moon {
     display: flex;
     flex-direction: column;
     width: 80%;
-    max-width: 280px;
+    max-width: 252px;
     height: 90vh;
     margin: 5vh 0;
-    padding: 20px;
+    padding: 18px;
     overflow-y: auto;
     background: var(--color-bg-elevated);
     border-right: 1px solid var(--color-border-subtle);
-    box-shadow: 2px 0 12px var(--color-shadow-medium);
+    box-shadow: 2px 0 11px var(--color-shadow-medium);
     scrollbar-width: none;
     -ms-overflow-style: none;
     transform: translateX(-110%);
@@ -194,8 +194,8 @@ html[data-theme='dark'] .theme-switch-moon {
   }
 
   .sidebar .info-profile img {
-    width: 60px;
-    height: 60px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
   }
 }
@@ -203,6 +203,6 @@ html[data-theme='dark'] .theme-switch-moon {
 @media (max-width: 480px) {
   .sidebar {
     width: 85%;
-    max-width: 260px;
+    max-width: 234px;
   }
 }

@@ -105,12 +105,19 @@ html[data-theme='dark'] {
 
 html {
   overflow-y: scroll;
+  /* 默认 16px -> 14.4px，让继承字号与 rem 派生值同步为 90% */
+  font-size: 90%;
+}
+
+/* 表单元素 UA 默认字号为绝对 13.3333px，需显式设为 90% (12px) */
+button, input, select, textarea {
+  font-size: 12px;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  padding: 20px;
+  padding: 18px;
   line-height: 1.6;
   /* 背景交给 #bg 画布（css/wallpaper.css），body 保持透明 */
   background: transparent;
@@ -124,12 +131,12 @@ body {
 .container {
   display: flex;
   margin: 0 8%;
-  gap: 30px;
+  gap: 27px;
 }
 
 .line {
   width: 90%;
-  margin: 10px auto;
+  margin: 9px auto;
   border-top: 1px solid var(--color-border-subtle);
 }
 
@@ -140,12 +147,12 @@ body {
   background: var(--color-bg-light-gray);
   border: 1px solid var(--color-border-subtle);
   border-radius: 3px;
-  box-shadow: 0 2px 12px var(--color-shadow-light), 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 2px 11px var(--color-shadow-light), 0 1px 3px rgba(0, 0, 0, 0.02);
   transition: all 0.3s ease;
 }
 
 .glass-ground:hover {
-  box-shadow: 0 6px 24px var(--color-shadow-medium), 0 1px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 5px 22px var(--color-shadow-medium), 0 1px 4px rgba(0, 0, 0, 0.04);
   transform: translateY(-1px);
 }
 
@@ -154,20 +161,20 @@ body {
 }
 
 .blog-post {
-  padding: 30px;
-  margin-bottom: 30px;
+  padding: 27px;
+  margin-bottom: 27px;
   color: var(--color-text-primary);
 }
 
 .post-header {
-  margin-bottom: 20px;
-  padding-bottom: 15px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .post-title {
-  margin-bottom: 10px;
-  font-size: 28px;
+  margin-bottom: 9px;
+  font-size: 25px;
   font-weight: 600;
   color: var(--color-text-primary);
   text-shadow: 0 1px 4px var(--color-text-shadow);
@@ -175,8 +182,8 @@ body {
 
 .post-author,
 .post-time {
-  margin-bottom: 10px;
-  font-size: 14px;
+  margin-bottom: 9px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-text-primary);
 }
@@ -185,10 +192,10 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 14px;
+  margin-bottom: 14px;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .post-meta span {
@@ -201,7 +208,7 @@ body {
 }
 
 .post-content {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   color: var(--color-text-secondary);
 }
 
@@ -214,23 +221,23 @@ body {
 }
 
 .post-content p {
-  margin-bottom: 15px;
+  margin-bottom: 14px;
 }
 
 .post-content h2 {
-  margin: 18px 0 10px;
-  font-size: 20px;
+  margin: 16px 0 9px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--color-text-primary);
 }
 
 .post-content ul {
-  margin: 0 0 15px;
-  padding-left: 22px;
+  margin: 0 0 14px;
+  padding-left: 20px;
 }
 
 .post-content li {
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .post-content a {
@@ -245,14 +252,14 @@ body {
 
 .read-more {
   display: inline-block;
-  padding: 10px 20px;
+  padding: 9px 18px;
   color: var(--color-text-primary);
   font-weight: 500;
   text-decoration: none;
   user-select: none;
   background: var(--color-bg-hover);
   border: 1px solid var(--color-border-light);
-  border-radius: 10px;
+  border-radius: 9px;
   transition: all 0.3s ease;
 }
 
@@ -261,8 +268,8 @@ body {
 }
 
 footer {
-  margin-top: 20px;
-  padding: 30px;
+  margin-top: 18px;
+  padding: 27px;
   text-align: center;
   color: var(--color-text-primary);
 }
@@ -271,7 +278,7 @@ footer {
 @media (max-width: 992px) {
   .container {
     max-width: 90%;
-    gap: 20px;
+    gap: 18px;
   }
 
   .info-profile img {
@@ -280,46 +287,46 @@ footer {
   }
 }
 
-/* 手机屏幕（≤ 768px） */
+/* 手机屏幕（≤ 691.2px） */
 @media (max-width: 768px) {
   body {
-    padding: 10px;
+    padding: 9px;
   }
 
   .container {
     max-width: 100%;
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
   }
 
   .menu-links a {
-    padding: 10px 12px;
-    font-size: 14px;
+    padding: 9px 11px;
+    font-size: 13px;
   }
 
   .menu-links a i {
-    margin-right: 8px;
-    font-size: 16px;
+    margin-right: 7px;
+    font-size: 14px;
   }
 
   .stats-container {
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 7px;
   }
 
   .stat-item {
-    padding: 8px 4px;
-    font-size: 12px;
+    padding: 7px 4px;
+    font-size: 11px;
   }
 
   .stat-number {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .social-links a {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
   }
 
   .main-content {
@@ -327,115 +334,8 @@ footer {
   }
 
   .blog-post {
-    padding: 18px 25px;
-    margin-bottom: 20px;
-  }
-
-  .post-title {
-    font-size: 22px;
-  }
-
-  .post-meta {
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 13px;
-  }
-
-  .post-content {
-    font-size: 15px;
-  }
-
-  .read-more {
-    padding: 8px 16px;
-    font-size: 14px;
-  }
-
-  .search-input {
-    padding: 10px 16px;
-    font-size: 15px;
-  }
-
-  .tags-filter {
-    gap: 6px;
-    margin-top: 8px;
-  }
-
-  .tag-filter-item {
-    padding: 5px 12px;
-    font-size: 12px;
-  }
-
-  .pagination {
-    gap: 4px;
-    margin-top: 15px;
-  }
-
-  .pagination-btn {
-    min-width: 34px;
-    height: 34px;
-    padding: 0 8px;
-    font-size: 13px;
-  }
-
-  .pagination-pages {
-    gap: 6px;
-    padding: 0 6px;
-  }
-
-  .pagination-ellipsis {
-    padding: 0 2px;
-  }
-
-  .top-div {
-    padding: 15px;
-  }
-
-  .top-div h2 {
-    font-size: 18px;
-  }
-
-  .info {
-    height: auto;
-    padding: 15px;
-  }
-
-  .info-profile {
-    flex-direction: row;
-    gap: 15px;
-    padding: 5px;
-  }
-
-  .info-profile img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-  }
-
-  .info-profile h2 {
-    font-size: 18px;
-    text-align: left;
-  }
-
-  .info-profile p {
-    font-size: 13px;
-    text-align: left;
-  }
-
-  .back-article {
-    padding: 5px 10px;
-    font-size: 13px;
-  }
-
-  footer {
-    padding: 20px;
-    font-size: 14px;
-  }
-}
-
-/* 小手机（≤ 480px） */
-@media (max-width: 480px) {
-  body {
-    padding: 6px;
+    padding: 16px 23px;
+    margin-bottom: 18px;
   }
 
   .post-title {
@@ -443,20 +343,127 @@ footer {
   }
 
   .post-meta {
-    gap: 5px;
+    flex-wrap: wrap;
+    gap: 7px;
     font-size: 12px;
+  }
+
+  .post-content {
+    font-size: 14px;
+  }
+
+  .read-more {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .search-input {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  .tags-filter {
+    gap: 5px;
+    margin-top: 7px;
   }
 
   .tag-filter-item {
-    padding: 4px 10px;
+    padding: 5px 11px;
     font-size: 11px;
   }
 
+  .pagination {
+    gap: 4px;
+    margin-top: 14px;
+  }
+
   .pagination-btn {
-    min-width: 30px;
-    height: 30px;
-    padding: 0 6px;
+    min-width: 31px;
+    height: 31px;
+    padding: 0 7px;
     font-size: 12px;
+  }
+
+  .pagination-pages {
+    gap: 5px;
+    padding: 0 5px;
+  }
+
+  .pagination-ellipsis {
+    padding: 0 2px;
+  }
+
+  .top-div {
+    padding: 14px;
+  }
+
+  .top-div h2 {
+    font-size: 16px;
+  }
+
+  .info {
+    height: auto;
+    padding: 14px;
+  }
+
+  .info-profile {
+    flex-direction: row;
+    gap: 14px;
+    padding: 5px;
+  }
+
+  .info-profile img {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+  }
+
+  .info-profile h2 {
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .info-profile p {
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .back-article {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  footer {
+    padding: 18px;
+    font-size: 13px;
+  }
+}
+
+/* 小手机（≤ 432px） */
+@media (max-width: 480px) {
+  body {
+    padding: 5px;
+  }
+
+  .post-title {
+    font-size: 18px;
+  }
+
+  .post-meta {
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .tag-filter-item {
+    padding: 4px 9px;
+    font-size: 10px;
+  }
+
+  .pagination-btn {
+    min-width: 27px;
+    height: 27px;
+    padding: 0 5px;
+    font-size: 11px;
   }
 
   .stats-container {
@@ -464,12 +471,12 @@ footer {
   }
 
   .stat-item {
-    padding: 6px 2px;
-    font-size: 11px;
+    padding: 5px 2px;
+    font-size: 10px;
   }
 
   .stat-number {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .info-profile {
@@ -478,17 +485,17 @@ footer {
   }
 
   .info-profile img {
-    width: 50px;
-    height: 50px;
+    width: 45px;
+    height: 45px;
   }
 
   .info-profile h2 {
-    font-size: 16px;
+    font-size: 14px;
     text-align: center;
   }
 
   .info-profile p {
-    font-size: 12px;
+    font-size: 11px;
     text-align: center;
   }
 }
