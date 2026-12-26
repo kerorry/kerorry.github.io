@@ -1,0 +1,10 @@
+# 所有文本文件入库与检出统一为 LF，覆盖各平台 core.autocrlf 差异
+* text=auto eol=lf
+
+# 二进制资源显式标记，禁止换行符转换与文本 diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.ico   binary
+*.woff2 binary
